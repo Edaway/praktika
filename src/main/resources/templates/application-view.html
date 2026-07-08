@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" href="/css/main.css">
+    <meta charset="UTF-8">
+    <title>Просмотр заявления</title>
+</head>
+<body>
+<div class="navbar">
+    <h1>Детали заявления N <span th:text="${app.id}"></span></h1>
+    <a href="/status/0">Вернуться в личный кабинет</a>
+</div>
+<div class="container" style="max-width: 600px; margin-top: 50px;">
+    <div class="card" style="text-align: center; padding: 30px;">
+        <h2 style="margin-bottom: 10px;">Документ: <span th:text="${app.documentType}"></span></h2>
+        <p style="color: #64748b; margin-bottom: 20px;">Количество страниц: <span th:text="${app.pageCount != null} ? ${app.pageCount} : 'определяется'"></span></p>
+        <div style="background: #f1f5f9; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+            <p style="margin: 0 0 10px 0; color: #475569;">Текущий статус:</p>
+            <h3 th:text="${app.status}" style="margin: 0; color: #1e293b;"></h3>
+        </div>
+        <div th:if="${app.status == 'Одобрено'}">
+            <a th:href="@{/director/download/{id}(id=${app.id})}" class="btn btn-success" style="display: inline-block; text-decoration: none; width: 80%;">
+                Скачать документ (DOCX)
+            </a>
+        </div>
+        <div th:if="${app.status == 'Ожидает оплаты' || app.status == 'Нужна оплата'}">
+            <a th:href="@{/pay/{id}(id=${app.id})}" class="btn btn-primary" style="display: inline-block; text-decoration: none; width: 80%;">
+                Перейти к оплате
+            </a>
+        </div>
+        <div th:if="${app.status == 'На проверке у сотрудника'}" style="color: #f59e0b; font-weight: bold;">
+            Документ находится на проверке. Скачивание будет доступно после одобрения.
+        </div>
+    </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

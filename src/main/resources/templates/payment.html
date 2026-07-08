@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Оплата государственной пошлины</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <style>
+        .qr-code-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .qr-code-box {
+            width: 220px;
+            height: 220px;
+            background: white;
+            border: 3px solid #1a56db;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            padding: 15px;
+        }
+        .qr-code-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(26, 86, 219, 0.2);
+        }
+        .qr-code-box .qr-icon {
+            font-size: 4rem;
+            margin-bottom: 5px;
+        }
+        .qr-code-box .qr-text {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-align: center;
+        }
+        .qr-code-box .qr-id {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1a56db;
+            margin-top: 3px;
+        }
+        .qr-code-box .qr-amount {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #10b981;
+        }
+        .qr-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .qr-popup.active {
+            display: flex;
+        }
+        .qr-popup-content {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .qr-popup-content .big-icon {
+            font-size: 4rem;
+        }
+        .qr-popup-content h3 {
+            color: #1a56db;
+            margin: 10px 0 5px 0;
+        }
+        .qr-popup-content p {
+            color: #64748b;
+            margin: 5px 0;
+        }
+        .qr-popup-content .detail {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: left;
+        }
+        .qr-popup-content .detail p {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #e2e8f0;
+            margin: 0;
+        }
+        .qr-popup-content .detail p:last-child {
+            border-bottom: none;
+        }
+        .qr-popup-content .close-btn {
+            margin-top: 15px;
+            padding: 10px 30px;
+            background: #1a56db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .qr-popup-content .close-btn:hover {
+            background: #1447b8;
+            transform: scale(1.05);
+        }
+        .payment-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid #bfdbfe;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.5s ease;
+        }
+        .payment-container:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(26, 86, 219, 0.15);
+            transition: all 0.3s ease;
+        }
+        .payment-icon { font-size: 3rem; margin-bottom: 10px; }
+        .payment-title { color: #1a56db; margin-top: 0; margin-bottom: 5px; }
+        .payment-subtitle { color: #64748b; font-size: 0.9rem; }
+        .payment-details {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+        .payment-details:hover { background: #f1f5f9; }
+        .payment-details p {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            margin: 0;
+        }
+        .payment-details p:last-child { border-bottom: none; }
+        .payment-details .label { color: #64748b; }
+        .payment-details .value { font-weight: 600; color: #0f172a; }
+        .payment-amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #10b981;
+            text-align: center;
+            margin: 10px 0 20px 0;
+            animation: pulse 2s infinite;
+        }
+        .btn-pay {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: #10b981;
+            color: white;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-pay:hover {
+            transform: translateY(-2px) scale(1.02);
+            background: #059669;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        .payment-back {
+            color: #64748b;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        .payment-back:hover {
+            color: #1a56db;
+            transform: translateX(-3px);
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .qr-hint {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+        .qr-hint span {
+            cursor: pointer;
+            color: #1a56db;
+            font-weight: 600;
+        }
+        .qr-hint span:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;">
+<div class="payment-container">
+    <div style="text-align: center; margin-bottom: 20px;">
+        <div class="payment-icon">💳</div>
+        <h2 class="payment-title">Оплата государственной пошлины</h2>
+        <p class="payment-subtitle">Оплатите услугу для обработки документов</p>
+    </div>
+
+    <div class="payment-details">
+        <p>
+            <span class="label">Заявка ID</span>
+            <span class="value" th:text="${app.id}">25</span>
+        </p>
+        <p>
+            <span class="label">Тип документа</span>
+            <span class="value" th:text="${app.documentType}">Справка</span>
+        </p>
+        <p>
+            <span class="label">Заявитель</span>
+            <span class="value" th:text="${app.lastName} + ' ' + ${app.firstName}">Иванов Иван</span>
+        </p>
+        <p>
+            <span class="label">Количество страниц</span>
+            <span class="value" th:text="${app.pageCount}">5</span>
+        </p>
+    </div>
+
+    <div class="payment-amount" th:text="${app.totalPrice != null} ? ${app.totalPrice + ' сом'} : '250 сом'">
+        1250 сом
+    </div>
+
+    <!-- QR-код -->
+    <div class="qr-code-container">
+        <div class="qr-code-box" onclick="openQrPopup()">
+            <div class="qr-icon">📱</div>
+            <div class="qr-text">Отсканируйте QR-код</div>
+            <div class="qr-id">Заявка #<span th:text="${app.id}">40</span></div>
+            <div class="qr-amount" th:text="${app.totalPrice != null} ? ${app.totalPrice + ' сом'} : '250 сом'">1250 сом</div>
+        </div>
+    </div>
+    <div class="qr-hint">
+        <span onclick="openQrPopup()">Нажмите для просмотра деталей</span>
+    </div>
+
+    <!-- QR Popup -->
+    <div id="qrPopup" class="qr-popup">
+        <div class="qr-popup-content">
+            <div class="big-icon"></div>
+            <h3>Детали заявки</h3>
+            <p>Информация о платеже</p>
+            <div class="detail">
+                <p>
+                    <span>Номер заявки</span>
+                    <span style="font-weight: 700; color: #1a56db;">#<span th:text="${app.id}">40</span></span>
+                </p>
+                <p>
+                    <span>Тип документа</span>
+                    <span th:text="${app.documentType}">Справка</span>
+                </p>
+                <p>
+                    <span>Заявитель</span>
+                    <span th:text="${app.lastName} + ' ' + ${app.firstName}">Иванов Иван</span>
+                </p>
+                <p>
+                    <span>ИНН</span>
+                    <span th:text="${app.inn}">1234567890</span>
+                </p>
+                <p>
+                    <span>Сумма</span>
+                    <span style="font-weight: 700; color: #10b981;" th:text="${app.totalPrice != null} ? ${app.totalPrice + ' сом'} : '250 сом'">1250 сом</span>
+                </p>
+                <p>
+                    <span>Статус</span>
+                    <span style="font-weight: 600; color: #f59e0b;" th:text="${app.status}">Ожидает оплаты</span>
+                </p>
+            </div>
+            <button class="close-btn" onclick="closeQrPopup()">Закрыть</button>
+        </div>
+    </div>
+
+    <!-- Кнопка оплаты (без CVV) -->
+    <form th:action="@{/payment/{id}(id=${app.id})}" method="post">
+        <button type="submit" class="btn-pay">
+            Подтвердить оплату
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 15px;">
+        <a href="/status/0" class="payment-back">← Вернуться к заявлениям</a>
+    </div>
+</div>
+
+<script>
+    function openQrPopup() {
+        document.getElementById('qrPopup').classList.add('active');
+    }
+    function closeQrPopup() {
+        document.getElementById('qrPopup').classList.remove('active');
+    }
+    document.getElementById('qrPopup').addEventListener('click', function(e) {
+        if (e.target === this) closeQrPopup();
+    });
+</script>
+<script src="/js/main.js"></script>
+</body>
+</html>

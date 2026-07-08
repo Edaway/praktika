@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Вход в систему</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body style="min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+<div class="login-card">
+  <div style="text-align: center; margin-bottom: 35px;">
+    <div style="font-size: 3rem; margin-bottom: 10px;">&#128274;</div>
+    <h2 style="margin: 0; color: #0f172a; font-size: 1.6rem;">Авторизация</h2>
+    <p style="color: #64748b; margin: 5px 0 0 0; font-size: 0.9rem;">Введите ваши данные для входа в панель</p>
+  </div>
+  <div th:if="${error}" class="error">
+    <span th:text="${error}">Ошибка</span>
+  </div>
+  <form th:action="@{/login}" method="post">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+    <div class="input-group" style="margin-bottom: 20px;">
+      <label style="display: block; margin-bottom: 8px; color: #475569; font-size: 0.85rem; font-weight: 600;">Ваш ИНН</label>
+      <input type="text" name="inn" placeholder="Введите ИНН" required autocomplete="off">
+    </div>
+    <div class="input-group" style="margin-bottom: 30px;">
+      <label style="display: block; margin-bottom: 8px; color: #475569; font-size: 0.85rem; font-weight: 600;">Пароль</label>
+      <input type="password" name="password" placeholder="&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;" required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #1a56db 0%, #2563eb 100%);">
+      Войти в систему
+    </button>
+  </form>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

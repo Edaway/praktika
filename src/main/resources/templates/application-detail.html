@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Детали заявления</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <style>
+        .btn-pay {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: white;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex: 1;
+            text-align: center;
+            min-width: 120px;
+            animation: pulse 2s infinite;
+        }
+        .btn-pay:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.6);
+        }
+        .btn-pay:active {
+            transform: scale(0.95);
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            background: linear-gradient(135deg, #1a56db, #2563eb);
+            box-shadow: 0 4px 15px rgba(26, 86, 219, 0.3);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex: 1;
+            text-align: center;
+            min-width: 120px;
+        }
+        .btn-back:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(26, 86, 219, 0.5);
+        }
+        .btn-back:active {
+            transform: scale(0.97);
+        }
+        .actions-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            opacity: 0;
+            animation: fadeIn 0.4s ease forwards;
+            animation-delay: 0.4s;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;">
+    <div class="detail-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h2 style="margin: 0; color: #0f172a; font-size: 1.6rem; animation: slideInLeft 0.4s ease;">
+                Заявление N <span th:text="${app.id}" style="background: linear-gradient(135deg, #1a56db, #2563eb); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"></span>
+            </h2>
+            <span th:text="${app.status}" class="status-badge-detail"></span>
+        </div>
+        <div style="margin-bottom: 30px;">
+            <div class="info-row" style="animation-delay: 0.05s;">
+                <span style="color: #64748b;">ФИО Заявителя</span>
+                <span style="font-weight: 600; color: #0f172a;" th:text="${app.lastName} + ' ' + ${app.firstName}"></span>
+            </div>
+            <div class="info-row" style="animation-delay: 0.10s;">
+                <span style="color: #64748b;">ИНН</span>
+                <span style="font-family: monospace; font-weight: 600;" th:text="${app.inn}"></span>
+            </div>
+            <div class="info-row" style="animation-delay: 0.15s;">
+                <span style="color: #64748b;">Тип документа</span>
+                <span style="font-weight: 600; color: #334155;" th:text="${app.documentType}"></span>
+            </div>
+            <div class="info-row" style="animation-delay: 0.20s;">
+                <span style="color: #64748b;">Рассчитанный объем</span>
+                <span style="font-weight: 600;" th:text="${app.pageCount != null} ? ${app.pageCount + ' страниц'} : 'Не определен'"></span>
+            </div>
+            <div class="info-row" style="animation-delay: 0.25s;">
+                <span style="color: #64748b;">Итоговая стоимость</span>
+                <span class="value-price" th:text="${app.totalPrice != null} ? ${app.totalPrice + ' сом'} : 'Ожидает расчета'"></span>
+            </div>
+        </div>
+        <div class="actions-row">
+            <a href="javascript:history.back()" class="btn-back">
+                &#8592; Назад
+            </a>
+            <a th:if="${app.status == 'Ожидает оплаты'}" th:href="@{/payment/{id}(id=${app.id})}" class="btn-pay">
+                &#128176; Оплатить
+            </a>
+        </div>
+    </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

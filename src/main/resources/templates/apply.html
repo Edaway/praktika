@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Подать заявку</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <h1>Государственные услуги</h1>
+    <a href="/status">Назад в кабинет</a>
+</div>
+<div style="max-width: 600px; margin: 60px auto; padding: 0 20px;">
+    <div class="card" style="padding: 40px;">
+        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 30px; text-align: center;">Новое заявление на документ</h2>
+        <form th:action="@{/apply}" method="post">
+            <div class="form-group">
+                <label>Имя</label>
+                <input type="text" name="firstName" required placeholder="Введите ваше имя">
+            </div>
+            <div class="form-group">
+                <label>Фамилия</label>
+                <input type="text" name="lastName" required placeholder="Введите вашу фамилию">
+            </div>
+            <div class="form-group">
+                <label>Тип запрашиваемого документа</label>
+                <select name="documentType" required>
+                    <option value="СПРАВКА_С_МЕСТА_ЖИТЕЛЬСТВА">Справка с места жительства</option>
+                    <option value="СПРАВКА_С_МЕСТА_УЧЕБЫ">Справка с места учёбы</option>
+                    <option value="СПРАВКА_О_НЕСУДИМОСТИ">Справка о несудимости</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Телефон для связи</label>
+                <input type="tel" name="phone" placeholder="+996 (___) __-__-__">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="example@mail.kg">
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 10px;">
+                Отправить заявление
+            </button>
+        </form>
+    </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

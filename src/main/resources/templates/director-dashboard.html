@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель директора</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <div class="logo">
+        <span class="icon"></span>
+        <h1>Панель директора</h1>
+        <span class="sub">| Управление</span>
+    </div>
+    <div class="nav-links">
+        <a href="/logout" class="logout">
+            <span class="link-icon"></span> Выйти
+        </a>
+    </div>
+</div>
+<div style="max-width: 1200px; margin: 40px auto; padding: 0 20px;">
+    <div class="main-card">
+        <h2>Все заявления</h2>
+        <table>
+            <thead>
+            <tr style="background: #1a56db; color: white;">
+                <th>ID</th>
+                <th>Заявитель</th>
+                <th>Тип</th>
+                <th>Статус</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="app : ${applications}">
+                <td th:text="${app.id}"></td>
+                <td th:text="${app.lastName} + ' ' + ${app.firstName}"></td>
+                <td th:text="${app.documentType}"></td>
+                <td><span class="badge badge-info" th:text="${app.status}"></span></td>
+                <td>
+                    <a th:href="@{/director/preview/{id}(id=${app.id})}" class="btn-action">Просмотр</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

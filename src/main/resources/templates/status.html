@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Статус заявлений</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <div class="logo">
+        <span class="icon"></span>
+        <h1>Мои заявления</h1>
+        <span class="sub">| Личный кабинет</span>
+    </div>
+    <div class="nav-links">
+        <a href="/apply" class="primary">
+            <span class="link-icon"></span> Новое
+        </a>
+        <a href="/logout" class="logout">
+            <span class="link-icon"></span> Выйти
+        </a>
+    </div>
+</div>
+<div class="container" style="max-width: 900px;">
+    <div class="card" style="animation: fadeIn 0.6s ease;">
+        <h2 style="animation: slideInLeft 0.5s ease;">Список ваших заявлений</h2>
+        <p style="animation: slideInRight 0.5s ease; animation-delay: 0.1s;">Здесь отображаются все поданные вами заявления и их текущий статус.</p>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Тип документа</th>
+                <th>Статус</th>
+                <th>Стоимость</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="app, iterStat : ${applications}" style="animation: fadeIn 0.4s ease; animation-delay: ${iterStat.index * 0.1}s;">
+                <td th:text="${app.id}"></td>
+                <td th:text="${app.documentType}"></td>
+                <td>
+                    <span class="badge" th:classappend="${app.status == 'Одобрено'} ? 'badge-approved' : (${app.status == 'Отклонено'} ? 'badge-rejected' : (${app.status == 'Ожидает оплаты'} ? 'badge-warning' : (${app.status == 'Оплачено'} ? 'badge-paid' : 'badge-pending')))" th:text="${app.status}">
+                    </span>
+                </td>
+                <td th:text="${app.totalPrice != null} ? ${app.totalPrice + ' сом'} : 'Не рассчитано'"></td>
+                <td>
+                    <a th:href="@{/application/{id}(id=${app.id})}"
+                       class="btn-action btn-action-success"
+                       style="text-decoration: none; font-size: 0.8rem; padding: 6px 14px;">
+                        Просмотр
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

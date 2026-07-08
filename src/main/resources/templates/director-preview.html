@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" href="/css/main.css">
+    <meta charset="UTF-8">
+    <title>Предосмотр документа</title>
+    <style>
+        .doc-preview {
+            background: white;
+            padding: 60px 50px;
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            font-family: 'Times New Roman', serif;
+            color: #000;
+            line-height: 1.5;
+            min-height: 800px;
+            box-sizing: border-box;
+        }
+        .actions-bar {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+        }
+        .btn-approve {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex: 1;
+            min-width: 150px;
+        }
+        .btn-approve:hover {
+            background: #059669;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+        .btn-reject {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex: 1;
+            min-width: 150px;
+        }
+        .btn-reject:hover {
+            background: #dc2626;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+        }
+        .reject-reason-select {
+            flex: 2;
+            min-width: 200px;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        .reject-reason-select:focus {
+            border-color: #ef4444;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+        }
+        .status-badge-page {
+            display: inline-block;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .status-badge-page.approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .status-badge-page.rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .status-badge-page.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .status-badge-page.paid {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .status-badge-page.waiting {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .reject-reason-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-top: 15px;
+            color: #991b1b;
+        }
+        .reject-reason-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .btn-download {
+            background: #10b981;
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+        .btn-download:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        .status-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .status-label {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar" style="background: #1e293b; color: white; padding: 15px;">
+    <h1>Итоговый предосмотр документа N <span th:text="${app.id}"></span></h1>
+    <a href="/director/dashboard" style="color: white; float: right; text-decoration: none; font-weight: bold;">⬅ В панель</a>
+</div>
+<div class="container" style="max-width: 900px; margin: 40px auto;">
+
+    <!-- СТАТУС -->
+    <div class="status-container">
+        <div class="status-label">Текущий статус документа</div>
+        <span class="status-badge-page"
+              th:classappend="${app.status == 'Одобрено'} ? 'approved' : (${app.status == 'Отклонено'} ? 'rejected' : (${app.status == 'Оплачено, на подписи у директора'} ? 'pending' : (${app.status == 'Оплачено'} ? 'paid' : 'waiting')))"
+              th:text="${app.status}">
+        </span>
+    </div>
+
+    <!-- ДОКУМЕНТ -->
+    <div class="doc-preview">
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h3 style="margin: 0; font-size: 1.2rem; font-weight: bold;">МИНИСТЕРСТВО ГОСУДАРСТВЕННЫХ УСЛУГ</h3>
+            <h4 style="margin: 5px 0 0 0; font-size: 1.1rem;">ОФИЦИАЛЬНЫЙ ЭЛЕКТРОННЫЙ ДОКУМЕНТ N <span th:text="${app.id}"></span></h4>
+        </div>
+
+        <div style="font-size: 1.1rem; margin-bottom: 30px;">
+            <p><strong>Тип документа:</strong> <span th:text="${app.documentType}"></span></p>
+            <p><strong>Заявитель:</strong> <span th:text="${app.lastName} + ' ' + ${app.firstName}"></span></p>
+            <p><strong>ИНН:</strong> <span th:text="${app.inn}"></span></p>
+            <p><strong>Контактный телефон:</strong> <span th:text="${app.phone}"></span></p>
+            <p><strong>Электронная почта:</strong> <span th:text="${app.email}"></span></p>
+            <p><strong>Количество страниц:</strong> <span th:text="${app.pageCount != null ? app.pageCount : 1}"></span> стр.</p>
+            <p><strong>Сумма госпошлины:</strong> <span th:text="${app.totalPrice != null ? app.totalPrice : 250}"></span> сом.</p>
+        </div>
+
+        <div style="margin-top: 40px; text-align: justify; text-indent: 20px;">
+            <p>Настоящий документ сформирован в автоматическом режиме на основании заявления гражданина, прошедшего первичную верификацию данных через единую систему межведомственного электронного взаимодействия.</p>
+            <p>Параметры и структура разделов соответствуют регламентам предоставления государственных услуг. Данная электронная копия имеет юридическую силу официального бумажного носителя после процедуры заверения руководством.</p>
+        </div>
+
+        <!-- Печать для одобренных -->
+        <div th:if="${app.status == 'Одобрено'}"
+             style="margin-top: 80px; border: 3px double #1e3a8a; padding: 15px; max-width: 450px; margin-left: auto; background: #fff; font-family: monospace;">
+            <div style="color: #1e3a8a; font-weight: bold; text-align: center; border-bottom: 1px solid #1e3a8a; padding-bottom: 5px; margin-bottom: 5px; font-size: 1rem;">
+                [ ЭЛЕКТРОННАЯ ПЕЧАТЬ ]
+            </div>
+            <div style="color: #1e3a8a; font-weight: bold; font-size: 0.95rem; text-align: center;">
+                ДОКУМЕНТ ОДОБРЕН И ПОДПИСАН ДИРЕКТОРОМ
+            </div>
+            <div style="color: #475569; font-size: 0.85rem; margin-top: 5px;">
+                ПОДТВЕРЖДЕННЫЙ ОБЪЕМ: <span th:text="${app.pageCount != null ? app.pageCount : 1}"></span> СТР.<br>
+                ОПЛАЧЕННАЯ ПОШЛИНА: <span th:text="${app.totalPrice != null ? app.totalPrice : 250}"></span> СОМ
+            </div>
+        </div>
+
+        <!-- Печать для отклонённых -->
+        <div th:if="${app.status == 'Отклонено'}"
+             style="margin-top: 80px; border: 3px double #991b1b; padding: 15px; max-width: 450px; margin-left: auto; background: #fff; font-family: monospace;">
+            <div style="color: #991b1b; font-weight: bold; text-align: center; border-bottom: 1px solid #991b1b; padding-bottom: 5px; margin-bottom: 5px; font-size: 1rem;">
+                [ ОТКАЗ В ЗАВЕРЕНИИ ]
+            </div>
+            <div style="color: #991b1b; font-weight: bold; font-size: 0.95rem; text-align: center;">
+                ДОКУМЕНТ ОТКЛОНЕН РУКОВОДСТВОМ
+            </div>
+            <div style="color: #475569; font-size: 0.85rem; margin-top: 5px; text-align: center;">
+                Причина: <span th:text="${app.rejectReason}">Не указана</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- КНОПКИ ДЛЯ ДИРЕКТОРА (для статусов "Оплачено" и "Оплачено, на подписи у директора") -->
+    <div th:if="${app.status == 'Оплачено, на подписи у директора' or app.status == 'Оплачено'}" class="actions-bar">
+        <form th:action="@{/director/approve/{id}(id=${app.id})}" method="POST" style="flex: 1;">
+            <button type="submit" class="btn-approve">Одобрить и подписать</button>
+        </form>
+
+        <form th:action="@{/director/reject/{id}(id=${app.id})}" method="POST" style="flex: 2; display: flex; gap: 15px; flex-wrap: wrap;">
+            <select name="reason" class="reject-reason-select" required>
+                <option value="">Выберите причину отклонения...</option>
+                <option value="Ошибка в личных данных">Ошибка в личных данных</option>
+                <option value="Нечеткий скан документа">Нечеткий скан документа</option>
+                <option value="Отсутствуют обязательные документы">Отсутствуют обязательные документы</option>
+                <option value="Несоответствие требованиям">Несоответствие требованиям</option>
+                <option value="Истек срок действия документа">Истек срок действия документа</option>
+                <option value="Некорректно заполнена форма">Некорректно заполнена форма</option>
+                <option value="Документ требует доработки">Документ требует доработки</option>
+                <option value="Другая причина">Другая причина</option>
+            </select>
+            <button type="submit" class="btn-reject">Отклонить</button>
+        </form>
+    </div>
+
+    <!-- КНОПКА СКАЧАТЬ -->
+    <div th:if="${app.status == 'Одобрено'}" style="text-align: center; margin-top: 20px;">
+        <a th:href="@{/director/download/{id}(id=${app.id})}" class="btn-download">
+            Скачать документ (DOCX)
+        </a>
+    </div>
+
+    <!-- ПРИЧИНА ОТКЛОНЕНИЯ -->
+    <div th:if="${app.status == 'Отклонено' and app.rejectReason != null}" class="reject-reason-box">
+        <strong>Причина отклонения:</strong>
+        <span th:text="${app.rejectReason}">Не указана</span>
+    </div>
+
+    <!-- ССЫЛКА НАЗАД -->
+    <div style="margin-top: 25px; text-align: center;">
+        <a href="/director/dashboard" style="color: #1a56db; text-decoration: none; font-weight: 600;">⬅ Вернуться в панель</a>
+    </div>
+
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>
